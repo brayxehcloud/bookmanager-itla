@@ -9,21 +9,41 @@ $seccion = 'Inicio';
 $pagina = 'Panel de biblioteca';
 require __DIR__ . '/includes/header.php';
 ?>
-<div class="row g-3 mb-4">
-    <div class="col-sm-4"><a class="ficha" href="views/titulos/index.php">Títulos en catálogo <span class="cantidad"><?= count($titulos) ?></span></a></div>
-    <div class="col-sm-4"><a class="ficha" href="views/tiendas/index.php">Tiendas registradas <span class="cantidad"><?= count($tiendas) ?></span></a></div>
-    <div class="col-sm-4"><div class="ficha">Editoriales <span class="cantidad"><?= count($editoriales) ?></span></div></div>
+<header class="portada">
+    <div class="portada-texto">
+        <h1>La biblioteca<span aria-hidden="true">.</span></h1>
+        <a class="enlace-portada" href="views/titulos/index.php">Explorar el catálogo <span aria-hidden="true">→</span></a>
+    </div>
+    <img class="estante" src="assets/estante.jpg" alt="">
+</header>
+<dl class="resumen" aria-label="Resumen del inventario">
+    <div><dt>Títulos</dt><dd><?= count($titulos) ?></dd></div>
+    <div><dt>Tiendas</dt><dd><?= count($tiendas) ?></dd></div>
+    <div><dt>Editoriales</dt><dd><?= count($editoriales) ?></dd></div>
+</dl>
+<div class="columnas">
+    <section>
+        <div class="barra"><h2>Catálogo</h2><a href="views/titulos/index.php">Ver títulos <span aria-hidden="true">→</span></a></div>
+        <ul class="indice indice-libros">
+            <?php foreach (array_slice($titulos, 0, 5) as $libro): ?>
+                <li><a href="views/titulos/editar.php?id=<?= rawurlencode($libro['id_titulo']) ?>">
+                    <span><strong><?= e($libro['titulo']) ?></strong><small><?= e($libro['nombre_pub']) ?></small></span>
+                    <span class="codigo"><?= e($libro['id_titulo']) ?></span>
+                </a></li>
+            <?php endforeach; ?>
+            <?php if (!$titulos): ?><li>Aún no hay títulos. <a href="views/titulos/crear.php">Registrar título</a></li><?php endif; ?>
+        </ul>
+    </section>
+    <section>
+        <div class="barra"><h2>Tiendas</h2><a href="views/tiendas/index.php">Ver todas <span aria-hidden="true">→</span></a></div>
+        <ul class="indice">
+            <?php foreach (array_slice($tiendas, 0, 5) as $tienda): ?>
+                <li><a href="views/tiendas/editar.php?id=<?= rawurlencode($tienda['id_tienda']) ?>">
+                    <span><strong><?= e($tienda['nombre_tienda']) ?></strong><small><?= e($tienda['ciudad']) ?>, <?= e($tienda['estado']) ?></small></span>
+                </a></li>
+            <?php endforeach; ?>
+            <?php if (!$tiendas): ?><li>Aún no hay tiendas. <a href="views/tiendas/crear.php">Registrar tienda</a></li><?php endif; ?>
+        </ul>
+    </section>
 </div>
-<section class="bloque">
-    <div class="barra"><h2>Catálogo de títulos</h2><a href="views/titulos/index.php">Ver todos</a></div>
-    <div class="table-responsive"><table class="table">
-        <thead><tr><th>Código</th><th>Título</th><th>Editorial</th></tr></thead>
-        <tbody>
-        <?php foreach (array_slice($titulos, 0, 5) as $libro): ?>
-            <tr><td class="codigo"><?= e($libro['id_titulo']) ?></td><td><?= e($libro['titulo']) ?></td><td><?= e($libro['nombre_pub']) ?></td></tr>
-        <?php endforeach; ?>
-        <?php if (!$titulos): ?><tr><td colspan="3">Todavía no hay títulos registrados.</td></tr><?php endif; ?>
-        </tbody>
-    </table></div>
-</section>
 <?php require __DIR__ . '/includes/footer.php'; ?>
