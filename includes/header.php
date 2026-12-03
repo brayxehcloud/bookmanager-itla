@@ -8,26 +8,33 @@
     <link rel="stylesheet" href="<?= $base ?>assets/dashboard.css">
 </head>
 <body>
-<div class="container-fluid">
-    <div class="row">
-        <nav class="sidebar col-md-3 col-lg-2 p-0" aria-label="Navegación principal">
-            <a class="marca" href="<?= $base ?>index.php"><span class="libro" aria-hidden="true">B</span> BookManager</a>
-            <div class="nav flex-md-column">
-                <?php foreach (['Inicio' => 'index.php', 'Tiendas' => 'views/tiendas/index.php', 'Títulos' => 'views/titulos/index.php'] as $nombre => $ruta): ?>
-                    <a class="nav-link <?= $seccion === $nombre ? 'active' : '' ?>" <?= $seccion === $nombre ? 'aria-current="page"' : '' ?> href="<?= $base . $ruta ?>"><?= $nombre ?></a>
-                <?php endforeach; ?>
+<a class="salto" href="#contenido">Ir al contenido</a>
+<div class="aplicacion">
+    <nav class="sidebar" aria-label="Navegación principal">
+        <a class="marca" href="<?= $base ?>index.php"><i aria-hidden="true"></i>BookManager</a>
+        <div class="nav">
+            <?php foreach (['Inicio' => 'index.php', 'Títulos' => 'views/titulos/index.php', 'Tiendas' => 'views/tiendas/index.php'] as $nombre => $ruta): ?>
+                <a class="nav-link" <?= $seccion === $nombre ? 'aria-current="page"' : '' ?> href="<?= $base . $ruta ?>"><?= $nombre ?></a>
+            <?php endforeach; ?>
+        </div>
+    </nav>
+    <main id="contenido" class="contenido">
+        <?php if ($seccion !== 'Inicio'): ?>
+            <div class="ruta">
+                <a href="<?= $base ?>index.php">Inicio</a><span aria-hidden="true">/</span>
+                <?php if ($seccion === $pagina): ?>
+                    <?= e($seccion) ?>
+                <?php else: ?>
+                    <a href="index.php"><?= e($seccion) ?></a><span aria-hidden="true">/</span><?= e($pagina) ?>
+                <?php endif; ?>
             </div>
-        </nav>
-        <main class="col-md-9 ms-sm-auto col-lg-10 contenido">
             <header class="cabecera">
-                <div>
-                    <div class="ruta">Biblioteca / <?= e($seccion) ?></div>
-                    <h1><?= e($pagina) ?></h1>
-                </div>
-                <?php if (isset($accion)): ?><a class="btn btn-primary" href="crear.php"><?= e($accion) ?></a><?php endif; ?>
+                <h1><?= e($pagina) ?></h1>
+                <?php if (isset($accion)): ?><a class="btn btn-primary" href="crear.php"><span aria-hidden="true">＋</span> <?= e($accion) ?></a><?php endif; ?>
             </header>
-            <?php if (!empty($_SESSION['aviso'])): ?>
-                <div role="status" class="alert alert-success"><?= e($_SESSION['aviso']) ?></div>
-                <?php unset($_SESSION['aviso']); ?>
-            <?php endif; ?>
-            <?php if (!empty($error)): ?><div role="alert" class="alert alert-danger"><?= e($error) ?></div><?php endif; ?>
+        <?php endif; ?>
+        <?php if (!empty($_SESSION['aviso'])): ?>
+            <div role="status" class="alert alert-success"><?= e($_SESSION['aviso']) ?></div>
+            <?php unset($_SESSION['aviso']); ?>
+        <?php endif; ?>
+        <?php if (!empty($error)): ?><div role="alert" class="alert alert-danger"><?= e($error) ?></div><?php endif; ?>
