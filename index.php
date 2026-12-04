@@ -1,9 +1,16 @@
 <?php
-require __DIR__ . '/includes/inicio.php';
-$tiendas = (new Tienda($db))->getAll();
-$modelo = new Titulo($db);
-$titulos = $modelo->getAll();
-$editoriales = $modelo->getEditoriales();
+try {
+    require __DIR__ . '/includes/inicio.php';
+    $tiendas = (new Tienda($db))->getAll();
+    $modelo = new Titulo($db);
+    $titulos = $modelo->getAll();
+    $editoriales = $modelo->getEditoriales();
+} catch (PDOException $fallo) {
+    error_log($fallo->getMessage());
+    $error = 'El inventario está temporalmente fuera de servicio. Vuelve a intentarlo en unos minutos.';
+    header('Cache-Control: no-store');
+    http_response_code(503);
+}
 $base = '';
 $seccion = 'Inicio';
 $pagina = 'Panel de biblioteca';
@@ -12,10 +19,15 @@ require __DIR__ . '/includes/header.php';
 <header class="portada">
     <div class="portada-texto">
         <h1>La biblioteca<span aria-hidden="true">.</span></h1>
-        <a class="enlace-portada" href="views/titulos/index.php">Explorar el catálogo <span aria-hidden="true">→</span></a>
+        <?php if (isset($error)): ?>
+            <a class="enlace-portada" href="index.php">Volver a intentar <span aria-hidden="true">→</span></a>
+        <?php else: ?>
+            <a class="enlace-portada" href="views/titulos/index.php">Explorar el catálogo <span aria-hidden="true">→</span></a>
+        <?php endif; ?>
     </div>
     <img class="estante" src="assets/estante.jpg" alt="">
 </header>
+<?php if (!isset($error)): ?>
 <dl class="resumen" aria-label="Resumen del inventario">
     <div><dt>Títulos</dt><dd><?= count($titulos) ?></dd></div>
     <div><dt>Tiendas</dt><dd><?= count($tiendas) ?></dd></div>
@@ -46,4 +58,5 @@ require __DIR__ . '/includes/header.php';
         </ul>
     </section>
 </div>
+<?php endif; ?>
 <?php require __DIR__ . '/includes/footer.php'; ?>
